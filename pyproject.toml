@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "parcelgr"
+version = "0.1.0"
+description = "Track a parcel with Greek couriers (Speedex, Taxydema, ACS) from the tracking number alone, with no browser, API key or account"
+readme = "README.md"
+requires-python = ">=3.9"
+license = "MIT"
+authors = [{ name = "Konstantinos Georgiou" }]
+dependencies = []
+keywords = ["tracking", "parcel", "courier", "shipping", "greece", "speedex", "acs", "taxydema"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Topic :: Utilities",
+  "Intended Audience :: Developers",
+]
+
+[project.urls]
+Homepage = "https://github.com/drkostas/parcelgr"
+Changelog = "https://github.com/drkostas/parcelgr/blob/main/CHANGELOG.md"
+
+[project.scripts]
+parcelgr = "parcelgr.cli:main"
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+parcelgr = ["skills/*/SKILL.md"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "tests"]
