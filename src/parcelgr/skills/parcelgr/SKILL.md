@@ -62,8 +62,12 @@ branch. Read the ordered history, not just the newest line.
 and telephone and nothing else, and their map links point at a bare address with no business
 listing. Directory sites commonly refuse automated requests. Telephoning is the answer.
 
-**DHL Express cannot be read this way.** Its unauthenticated endpoint does not answer a plain
-HTTP client and its documented API returns 401 without a key. When DHL hands a parcel to a
+**DHL Express cannot be read this way, and its numbers look exactly like ACS's.** Its
+unauthenticated endpoint does not answer a plain HTTP client and its documented API returns 401
+without a key. A DHL Express waybill is ten digits and so is an ACS tracking number, so `detect()`
+answers `acs` for both and nothing can do better from the number alone. Tracking a DHL number
+therefore asks ACS about it and raises `ParcelNotFound`, which is the honest answer rather than a
+wrong one. When DHL hands a parcel to a
 Greek courier for the last leg, that courier issues a new number, and the forwarding email
 carries both. Track the new number here.
 

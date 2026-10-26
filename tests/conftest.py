@@ -40,6 +40,11 @@ def acs_body():
 
 
 @pytest.fixture
+def acs_missing():
+    return fixture("acs_not_found.json")
+
+
+@pytest.fixture
 def acs_page():
     return fixture("acs_token_page.html")
 

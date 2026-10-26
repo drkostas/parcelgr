@@ -59,6 +59,22 @@ def test_an_empty_result_is_a_missing_parcel():
         acs.parse('{"count": 0, "items": []}', ACS_NUMBER)
 
 
+def test_an_item_for_a_parcel_acs_never_heard_of_is_also_missing(acs_missing):
+    """ACS answers 200 with count 1 and an item, for a number it has no parcel for.
+
+    Read as found, that becomes a Parcel with no events: a caller watching it sees something that
+    exists and never moves, for ever, which is worse than an error. The empty history and the zero
+    status id decide it, not the Greek note, which is wording.
+    """
+    with pytest.raises(ParcelNotFound):
+        acs.parse(acs_missing, "9999999999")
+
+
+def test_a_real_parcel_is_not_mistaken_for_a_missing_one(acs_body):
+    """The guard must not fire on a parcel that genuinely has history."""
+    assert acs.parse(acs_body, ACS_NUMBER).events
+
+
 def test_track_fetches_the_page_before_the_api(canned):
     acs.track(ACS_NUMBER, canned)
     urls = [url for url, _ in canned.calls]

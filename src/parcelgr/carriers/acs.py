@@ -53,6 +53,17 @@ def parse(body: str, number: str) -> Parcel:
         raise ParcelNotFound(f"acs has no parcel {number}")
     item = items[0]
 
+    # ⛔ ACS ANSWERS 200 WITH AN ITEM FOR A PARCEL IT HAS NEVER HEARD OF, so a non-empty `items` is
+    # NOT "found". The item carries count 1, shipmentStatusId 0, an empty history, "-" for the
+    # destination, and the note "Η αποστολή δεν βρέθηκε". Read as found, that becomes a Parcel with
+    # no events, which is far worse than an error: a caller watching it sees a parcel that exists
+    # and never moves, for ever.
+    # ⚠️ The status id and the empty history decide it, NOT the Greek note, which is wording and
+    # may be translated or reworded. This matters most for a ten-digit number that is not ACS's at
+    # all: DHL Express waybills are also ten digits, so one passed to track() lands here.
+    if not (item.get("statusHistory") or []) and not item.get("shipmentStatusId"):
+        raise ParcelNotFound(f"acs has no parcel {number}")
+
     # The history also lists steps that have NOT happened yet, with no date on them.
     # Only the dated ones are events.
     events = tuple(

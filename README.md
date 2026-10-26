@@ -76,6 +76,12 @@ HTTP client, and its documented API returns 401 without a key, so there is nothi
 without credentials. A DHL parcel handed to a Greek courier for the last leg gets a new number
 from that courier, and that number works here.
 
+**A DHL Express waybill is ten digits, and so is an ACS tracking number**, so `detect()` cannot
+tell them apart and will answer `acs` for both. Nothing can do better from the number alone. Pass
+a DHL number to `track()` and ACS is asked about it and says it has no such parcel, which surfaces
+as `ParcelNotFound` rather than as a wrong answer. If you hold both numbers for one shipment, as
+the forwarding email usually gives you, track the Greek one.
+
 ## What you get back
 
 `track()` returns a frozen `Parcel`.
