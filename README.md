@@ -51,6 +51,12 @@ pip install parcelgr
 
 Python 3.9 or newer. No dependencies.
 
+Until the first release reaches PyPI, install it from a checkout:
+
+```
+pip install git+https://github.com/drkostas/parcelgr
+```
+
 ## Carriers
 
 | Carrier | Numbers look like | How it is read |
