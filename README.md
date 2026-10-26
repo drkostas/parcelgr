@@ -34,6 +34,15 @@ From a shell.
 $ parcelgr 1234567890 JJD014600099900011122
 ```
 
+## For agents
+
+The package ships a skill at `src/parcelgr/skills/parcelgr/SKILL.md`, so an assistant handed a
+tracking number can find the courier, read the history and know what the statuses mean without
+opening a browser. That is what it was built for: the couriers' own pages are single-page
+applications behind consent banners, and driving a browser to read one costs far more than a
+single HTTP request. The skill also records what the statuses mean in practice, which is the
+part that decides whether someone should stay at home or go to a branch.
+
 ## Install
 
 ```
