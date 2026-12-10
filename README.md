@@ -1,3 +1,5 @@
+![parcelgr](docs/images/banner.png)
+
 # parcelgr
 
 Ask a Greek courier where a parcel is, without knowing which courier it is.
