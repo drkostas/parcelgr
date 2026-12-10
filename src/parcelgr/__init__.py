@@ -17,6 +17,7 @@ There is no watchlist inside the package. Numbers are the caller's data, passed
 in; where they are stored is the caller's business.
 """
 
+import urllib.error
 from typing import Callable, Iterable, Iterator, List, Optional, Union
 
 from .carriers import READERS
@@ -76,7 +77,15 @@ def track(
         raise UnknownCarrier(
             f"no carrier recognises {number!r}; known carriers are {', '.join(carriers())}"
         )
-    return _reader(name).track(number, fetch)
+    reader = _reader(name)
+    try:
+        return reader.track(number, fetch)
+    except urllib.error.HTTPError as exc:
+        # get() hands HTTP errors to the reader so it can read a status that means
+        # "no such parcel". A status the reader leaves alone, such as a 500 while the
+        # carrier's site is down, is still a failure to track, and the caller was
+        # promised a TrackingError for it, not urllib's own exception.
+        raise TrackingError(f"{name} answered HTTP {exc.code} for {number}") from exc
 
 
 def track_all(

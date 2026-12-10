@@ -1,5 +1,7 @@
 """track(), track_all() and the command line."""
 
+import urllib.error
+
 import pytest
 
 import parcelgr
@@ -92,3 +94,37 @@ def test_cli_lists_the_carriers(capsys):
 def test_cli_with_no_arguments_shows_help(capsys):
     assert main([]) == 2
     assert "tracking number" in capsys.readouterr().out
+
+
+def _answers_http(status, then=None):
+    """A fetcher whose carrier answers with an HTTP error status. With `then`, a URL
+    it does not fail on is answered by that fetcher instead."""
+    def fetch(url, headers=None, timeout=None):
+        if then is not None and "acscourier.net" not in url and "taxydema" not in url:
+            return then(url, headers, timeout)
+        raise urllib.error.HTTPError(url, status, "status from the carrier", None, None)
+    return fetch
+
+
+def test_a_carrier_down_with_a_server_error_is_a_tracking_error():
+    # The site answering 500 is the case a caller most needs to tell apart from a
+    # bug: it must arrive as TrackingError, not as urllib's own exception.
+    with pytest.raises(TrackingError) as caught:
+        parcelgr.track(ACS_NUMBER, fetch=_answers_http(500))
+    assert not isinstance(caught.value, urllib.error.HTTPError)
+    assert "HTTP 500" in str(caught.value)
+    assert isinstance(caught.value.__cause__, urllib.error.HTTPError)
+
+
+def test_a_carrier_down_does_not_hide_the_others(canned):
+    results = list(parcelgr.track_all([ACS_NUMBER, SPEEDEX_NUMBER],
+                                      fetch=_answers_http(503, then=canned)))
+    assert isinstance(results[0], TrackingError) and "HTTP 503" in str(results[0])
+    assert results[1].carrier == "speedex"
+
+
+def test_a_status_the_reader_reads_keeps_its_meaning():
+    # The near miss: taxydema reads 404 as "no such parcel", and the general rule
+    # must not turn that into a plain TrackingError.
+    with pytest.raises(ParcelNotFound):
+        parcelgr.track(TAXYDEMA_NUMBER, fetch=_answers_http(404))
