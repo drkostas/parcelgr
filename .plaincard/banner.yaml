@@ -1,0 +1,10 @@
+kind: banner
+name: parcelgr
+line: "Ask a Greek courier where a parcel is, without knowing which courier it is."
+accent: amber
+diagram:
+  - doc
+  - arrow: number
+  - panes: {rows: 1, cols: 3, highlight: [0, 1]}
+  - arrow: history
+  - check
